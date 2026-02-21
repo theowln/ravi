@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta name="theme-color" content="#0b1020" />
+  <title>liorin — AI Automation Studio</title>
+  <meta name="description" content="liorin builds AI automation systems that remove busywork and scale operations — from lead intake to internal workflows." />
+
+  <style>
+    /* ---------------------------
+       liorin — single-file site
+       --------------------------- */
+
+    :root{
+      --bg0:#070A14;
+      --bg1:#0B1020;
+      --card: rgba(255,255,255,.06);
+      --card2: rgba(255,255,255,.08);
+      --stroke: rgba(255,255,255,.12);
+      --text:#EAF0FF;
+      --muted: rgba(234,240,255,.72);
+      --muted2: rgba(234,240,255,.55);
+      --accent:#7C5CFF;
+      --accent2:#2BE7C1;
+      --warn:#FFCC66;
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --shadow2: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius2: 26px;
+      --max: 1120px;
+      --ease: cubic-bezier(.2,.8,.2,1);
+    }
+
+    *{ box-sizing:border-box; }
+    html,body{ height:100%; }
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      color:var(--text);
+      background:
+        radial-gradient(1200px 800px at 10% 10%, rgba(124,92,255,.35), transparent 60%),
+        radial-gradient(1100px 700px at 90% 25%, rgba(43,231,193,.25), transparent 60%),
+        radial-gradient(900px 600px at 50% 110%, rgba(255,204,102,.14), transparent 55%),
+        linear-gradient(180deg, var(--bg0), var(--bg1));
+      overflow-x:hidden;
+    }
+
+    a{ color:inherit; text-decoration:none; }
+    .container{ width:min(var(--max), calc(100% - 40px)); margin:0 auto; }
+
+    /* Subtle animated grain */
+    .grain{
+      pointer-events:none;
+      position:fixed; inset:0;
+      background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="180" height="180"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" stitchTiles="stitch"/></filter><rect width="180" height="180" filter="url(%23n)" opacity=".25"/></svg>');
+      mix-blend-mode:overlay;
+      opacity:.08;
+      animation: grain 10s steps(6) infinite;
+    }
+    @keyframes grain{ 0%,100%{transform:translate(0,0)} 20%{transform:translate(-2%,1%)} 40%{transform:translate(2%,-1%)} 60%{transform:translate(-1%,2%)} 80%{transform:translate(1%,-2%)} }
+
+    /* Navbar */
+    header{
+      position:sticky; top:0; z-index:30;
+      backdrop-filter: blur(14px);
+      background: linear-gradient(180deg, rgba(7,10,20,.75), rgba(7,10,20,.35));
+      border-bottom: 1px solid rgba(255,255,255,.08);
+    }
+    .nav{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:700; letter-spacing:.2px;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background:
+        radial-gradient(10px 10px at 30% 30%, rgba(255,255,255,.55), transparent 60%),
+        linear-gradient(135deg, rgba(124,92,255,1), rgba(43,231,193,1));
+      box-shadow: 0 10px 25px rgba(124,92,255,.22), 0 10px 25px rgba(43,231,193,.12);
+      position:relative;
+      overflow:hidden;
+    }
+    .logo:after{
+      content:"";
+      position:absolute; inset:-30%;
+      background: conic-gradient(from 180deg, rgba(255,255,255,.0), rgba(255,255,255,.35), rgba(255,255,255,.0));
+      animation: spin 7s linear infinite;
+      opacity:.65;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+
+    .navlinks{
+      display:flex; gap:18px; align-items:center;
+      color:var(--muted);
+      font-weight:550;
+    }
+    .navlinks a{
+      padding:8px 10px;
+      border-radius:12px;
+      transition: background .25s var(--ease), color .25s var(--ease);
+    }
+    .navlinks a:hover{
+      background: rgba(255,255,255,.06);
+      color: var(--text);
+    }
+    .nav-cta{
+      display:flex; gap:10px; align-items:center;
+    }
+
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:14px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.06);
+      box-shadow: var(--shadow2);
+      color:var(--text);
+      font-weight:650;
+      transition: transform .18s var(--ease), background .25s var(--ease), border-color .25s var(--ease);
+      cursor:pointer;
+      user-select:none;
+    }
+    .btn:hover{ transform: translateY(-1px); background: rgba(255,255,255,.09); border-color: rgba(255,255,255,.22); }
+    .btn:active{ transform: translateY(0px) scale(.99); }
+    .btn.primary{
+      border-color: rgba(124,92,255,.45);
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(43,231,193,.85));
+      color: #07101a;
+      box-shadow: 0 16px 45px rgba(124,92,255,.22), 0 16px 45px rgba(43,231,193,.18);
+    }
+
+    /* Mobile nav */
+    .burger{ display:none; }
+    @media (max-width: 860px){
+      .navlinks{ display:none; }
+      .burger{ display:inline-flex; }
+    }
+
+    /* Hero */
+    .hero{
+      position:relative;
+      padding:76px 0 24px;
+    }
+    .hero-grid{
+      display:grid;
+      grid-template-columns: 1.25fr .95fr;
+      gap: 26px;
+      align-items:stretch;
+    }
+    @media (max-width: 980px){
+      .hero{ padding-top: 54px; }
+      .hero-grid{ grid-template-columns: 1fr; }
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:10px;
+      padding:8px 12px;
+      border-radius:999px;
+      border:1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      width:fit-content;
+      margin-bottom: 16px;
+    }
+    .dot{
+      width:10px; height:10px; border-radius:999px;
+      background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.7), rgba(255,255,255,.0)),
+                  linear-gradient(135deg, var(--accent), var(--accent2));
+      box-shadow: 0 0 0 4px rgba(124,92,255,.16);
+    }
+
+    h1{
+      font-size: clamp(34px, 4.2vw, 56px);
+      line-height:1.05;
+      margin: 0 0 14px;
+      letter-spacing: -0.6px;
+    }
+    .lead{
+      color: var(--muted);
+      font-size: 16.5px;
+      line-height: 1.65;
+      margin: 0 0 22px;
+      max-width: 56ch;
+    }
+
+    .hero-actions{
+      display:flex; gap:12px; flex-wrap:wrap;
+      margin: 18px 0 10px;
+    }
+    .subnote{
+      color: var(--muted2);
+      font-size: 13px;
+      margin-top: 10px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-top: 26px;
+    }
+    @media (max-width: 520px){
+      .stats{ grid-template-columns: 1fr; }
+    }
+    .stat{
+      padding:14px 14px;
+      border-radius: var(--radius);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.10);
+      box-shadow: var(--shadow2);
+    }
+    .stat b{
+      display:block;
+      font-size: 18px;
+      letter-spacing:.2px;
+      margin-bottom: 4px;
+    }
+    .stat span{
+      color: var(--muted2);
+      font-size: 12.5px;
+      line-height:1.35;
+    }
+
+    /* Right hero card */
+    .panel{
+      border-radius: var(--radius2);
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.14);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+      isolation:isolate;
+      padding: 18px;
+      min-height: 420px;
+    }
+    .panel:before{
+      content:"";
+      position:absolute; inset:-30%;
+      background:
+        radial-gradient(300px 220px at 30% 30%, rgba(124,92,255,.35), transparent 60%),
+        radial-gradient(260px 200px at 70% 40%, rgba(43,231,193,.26), transparent 60%),
+        radial-gradient(260px 200px at 50% 80%, rgba(255,204,102,.12), transparent 60%);
+      filter: blur(6px);
+      z-index:-1;
+    }
+    .panel-top{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom: 12px;
+    }
+    .badge{
+      font-size: 12px;
+      color: rgba(7,10,20,.95);
+      background: rgba(255,255,255,.75);
+      padding: 6px 10px;
+      border-radius: 999px;
+      font-weight: 750;
+    }
+    .chips{
+      display:flex; gap:8px; flex-wrap:wrap;
+      margin: 10px 0 14px;
+    }
+    .chip{
+      font-size: 12px;
+      color: var(--muted);
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    .flow{
+      display:grid;
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .node{
+      padding: 12px 12px;
+      border-radius: 16px;
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      display:flex; gap:12px; align-items:flex-start;
+      transition: transform .25s var(--ease), background .25s var(--ease);
+    }
+    .node:hover{ transform: translateY(-2px); background: rgba(255,255,255,.07); }
+    .icon{
+      width: 34px; height: 34px;
+      border-radius: 12px;
+      display:grid; place-items:center;
+      background: linear-gradient(135deg, rgba(124,92,255,.95), rgba(43,231,193,.65));
+      color:#07101a;
+      font-weight:900;
+      flex: 0 0 auto;
+    }
+    .node h4{
+      margin:0 0 2px;
+      font-size: 14px;
+      letter-spacing:.2px;
+    }
+    .node p{
+      margin:0;
+      color: var(--muted2);
+      font-size: 12.5px;
+      line-height: 1.45;
+    }
+
+    /* Sections */
+    section{ padding: 52px 0; }
+    .section-head{
+      display:flex; align-items:flex-end; justify-content:space-between;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+    h2{
+      margin:0;
+      font-size: clamp(22px, 2.6vw, 32px);
+      letter-spacing:-.4px;
+    }
+    .section-head p{
+      margin:0;
+      color: var(--muted);
+      max-width: 62ch;
+      line-height:1.6;
+      font-size: 14.5px;
+    }
+
+    .cards{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+    }
+    @media (max-width: 980px){ .cards{ grid-template-columns: 1fr; } }
+    .card{
+      border-radius: var(--radius2);
+      background: rgba(255,255,255,.05);
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow2);
+      padding: 18px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card:before{
+      content:"";
+      position:absolute; inset:auto -20% -40% -20%;
+      height: 220px;
+      background: radial-gradient(closest-side, rgba(124,92,255,.22), transparent 70%);
+      filter: blur(4px);
+      transform: rotate(-8deg);
+      opacity:.9;
+    }
+    .card h3{
+      position:relative;
+      margin: 10px 0 6px;
+      font-size: 16px;
+    }
+    .card p{
+      position:relative;
+      margin:0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+    .card .mini{
+      position:relative;
+      margin-top: 12px;
+      display:flex; gap:10px; flex-wrap:wrap;
+      color: var(--muted2);
+      font-size: 12px;
+    }
+    .mini span{
+      border:1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+      padding: 6px 10px;
+      border-radius: 999px;
+    }
+
+    /* How it works */
+    .steps{
+      display:grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 980px){ .steps{ grid-template-columns: 1fr; } }
+    .step{
+      border-radius: var(--radius2);
+      padding: 16px;
+      background: linear-gradient(180deg, rgba(255,255,255,.07), rgba(255,255,255,.04));
+      border: 1px solid rgba(255,255,255,.12);
+      box-shadow: var(--shadow2);
+    }
+    .step b{
+      display:inline-flex; align-items:center; gap:10px;
+      font-size: 14px;
+    }
+    .step i{
+      font-style:normal;
+      width: 28px; height: 28px;
+      border-radius: 11px;
+      display:grid; place-items:center;
+      background: rgba(255,255,255,.14);
+      border: 1px solid rgba(255,255,255,.14);
+      color: var(--text);
+      font-weight: 800;
+    }
+    .step p{
+      margin: 10px 0 0;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.6;
+    }
+
+    /* Form */
+    .form-wrap{
+      border-radius: 28px;
+      background: linear-gradient(135deg, rgba(124,92,255,.22), rgba(43,231,193,.12));
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 18px;
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .form-inner{
+      border-radius: 22px;
+      background: rgba(7,10,20,.55);
+      border: 1px solid rgba(255,255,255,.10);
+      padding: 18px;
+      backdrop-filter: blur(10px);
+    }
+    form{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-top: 12px;
+    }
+    @media (max-width: 820px){ form{ grid-template-columns: 1fr; } }
+
+    label{ display:block; font-size: 12px; color: var(--muted2); margin: 0 0 6px; }
+    input, textarea, select{
+      width:100%;
+      padding: 12px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.14);
+      background: rgba(255,255,255,.05);
+      color: var(--text);
+      outline:none;
+      transition: border-color .2s var(--ease), background .2s var(--ease), transform .2s var(--ease);
+    }
+    input:focus, textarea:focus, select:focus{
+      border-color: rgba(124,92,255,.55);
+      background: rgba(255,255,255,.07);
+      transform: translateY(-1px);
+    }
+    textarea{ min-height: 120px; resize: vertical; grid-column: 1/-1; }
+    .full{ grid-column: 1/-1; }
+    .form-actions{
+      grid-column: 1/-1;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:12px; flex-wrap:wrap;
+      margin-top: 6px;
+    }
+    .hint{ color: var(--muted2); font-size: 12px; line-height: 1.4; }
+    .toast{
+      margin-top: 12px;
+      border-radius: 16px;
+      padding: 12px 12px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      color: var(--muted);
+      display:none;
+    }
+    .toast.ok{ border-color: rgba(43,231,193,.35); }
+    .toast.err{ border-color: rgba(255,204,102,.4); }
+
+    /* FAQ */
+    .faq{
+      display:grid;
+      grid-template-columns: 1.05fr .95fr;
+      gap: 14px;
+      align-items:start;
+    }
+    @media (max-width: 980px){ .faq{ grid-template-columns: 1fr; } }
+    details{
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.05);
+      box-shadow: var(--shadow2);
+      padding: 14px 14px;
+      overflow:hidden;
+    }
+    details + details{ margin-top: 10px; }
+    summary{
+      cursor:pointer;
+      list-style:none;
+      display:flex; align-items:center; justify-content:space-between;
+      gap: 14px;
+      font-weight: 700;
+      color: var(--text);
+      outline:none;
+    }
+    summary::-webkit-details-marker{ display:none; }
+    summary span{
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 13px;
+    }
+    details p{
+      margin: 10px 0 0;
+      color: var(--muted);
+      line-height: 1.65;
+      font-size: 13.5px;
+    }
+
+    footer{
+      padding: 28px 0 40px;
+      color: var(--muted2);
+      border-top: 1px solid rgba(255,255,255,.08);
+      background: rgba(0,0,0,.06);
+    }
+    footer .foot{
+      display:flex; justify-content:space-between; align-items:center; gap:12px;
+      flex-wrap:wrap;
+      font-size: 12.5px;
+    }
+
+    /* Reveal on scroll */
+    .reveal{ opacity:0; transform: translateY(14px); transition: opacity .7s var(--ease), transform .7s var(--ease); }
+    .reveal.on{ opacity:1; transform: translateY(0); }
+
+    /* Small helper */
+    .divider{
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,.12), transparent);
+      margin: 22px 0;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header>
+    <div class="container">
+      <div class="nav">
+        <a class="brand" href="#top" aria-label="liorin home">
+          <span class="logo" aria-hidden="true"></span>
+          <span>liorin</span>
+        </a>
+
+        <nav class="navlinks" aria-label="Primary navigation">
+          <a href="#services">Services</a>
+          <a href="#how">How it works</a>
+          <a href="#usecases">Use cases</a>
+          <a href="#faq">FAQ</a>
+        </nav>
+
+        <div class="nav-cta">
+          <button class="btn burger" id="menuBtn" aria-label="Open menu">☰</button>
+          <a class="btn primary" href="#request">Request a build</a>
+        </div>
+      </div>
+
+      <div id="mobileMenu" style="display:none; padding: 0 0 14px;">
+        <div style="display:flex; gap:10px; flex-wrap:wrap;">
+          <a class="btn" href="#services">Services</a>
+          <a class="btn" href="#how">How it works</a>
+          <a class="btn" href="#usecases">Use cases</a>
+          <a class="btn" href="#faq">FAQ</a>
+          <a class="btn primary" href="#request">Request a build</a>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <div class="container hero">
+      <div class="hero-grid">
+        <div class="reveal">
+          <div class="pill">
+            <span class="dot" aria-hidden="true"></span>
+            <span>AI automation that feels like a superpower</span>
+          </div>
+
+          <h1>Build workflows that run themselves — with AI at the core.</h1>
+          <p class="lead">
+            liorin designs and ships end-to-end automation systems: intelligent intake, agentic ops,
+            and reliable integrations that remove manual work and keep teams focused on what matters.
+          </p>
+
+          <div class="hero-actions">
+            <a class="btn primary" href="#request">Start with a request</a>
+            <a class="btn" href="#services">Explore capabilities</a>
+          </div>
+
+          <p class="subnote">
+            No fluff. We prioritize measurable impact: faster cycles, fewer errors, scalable operations.
+          </p>
+
+          <div class="stats">
+            <div class="stat">
+              <b>Automation-first</b>
+              <span>From intake to execution, designed to eliminate repeat work.</span>
+            </div>
+            <div class="stat">
+              <b>Secure by design</b>
+              <span>Least-privilege, audit trails, and data boundaries built in.</span>
+            </div>
+            <div class="stat">
+              <b>Production-ready</b>
+              <span>Observability, fallbacks, and human-in-the-loop where needed.</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="panel reveal" aria-label="Example system overview">
+          <div class="panel-top">
+            <div style="display:flex; gap:10px; align-items:center;">
+              <div class="badge">Example build</div>
+              <div style="color:var(--muted); font-size:12.5px;">AI Ops Automation</div>
+            </div>
+            <div style="color:var(--muted2); font-size:12px;">v1 → v2 → scale</div>
+          </div>
+
+          <div class="chips" aria-hidden="true">
+            <div class="chip">Lead intake</div>
+            <div class="chip">Routing</div>
+            <div class="chip">Enrichment</div>
+            <div class="chip">Approvals</div>
+            <div class="chip">Reporting</div>
+          </div>
+
+          <div class="flow">
+            <div class="node">
+              <div class="icon">1</div>
+              <div>
+                <h4>Capture</h4>
+                <p>Forms, emails, docs, transcripts — structured into clean data.</p>
+              </div>
+            </div>
+            <div class="node">
+              <div class="icon">2</div>
+              <div>
+                <h4>Understand</h4>
+                <p>Classify intent, extract fields, detect risk, summarize context.</p>
+              </div>
+            </div>
+            <div class="node">
+              <div class="icon">3</div>
+              <div>
+                <h4>Act</h4>
+                <p>Create tickets, update CRM, draft replies, trigger workflows.</p>
+              </div>
+            </div>
+            <div class="node">
+              <div class="icon">4</div>
+              <div>
+                <h4>Measure</h4>
+                <p>Logs, metrics, and quality checks to keep outputs reliable.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="divider"></div>
+
+          <div style="display:flex; gap:12px; align-items:center; justify-content:space-between;">
+            <div style="color:var(--muted); font-size:13px;">Ready to automate your ops?</div>
+            <a class="btn primary" href="#request">Send a request</a>
+          </div>
+        </aside>
+      </div>
+    </div>
+
+    <section id="services">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2>What we build</h2>
+            <p>Practical AI automation for real business outcomes — designed to be dependable and maintainable.</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card reveal">
+            <div class="icon">⚡</div>
+            <h3>Workflow automation</h3>
+            <p>We turn manual processes into automated pipelines with approvals, rules, and intelligent steps.</p>
+            <div class="mini">
+              <span>Orchestration</span><span>Human-in-loop</span><span>Fallbacks</span>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="icon">🧠</div>
+            <h3>AI agents for operations</h3>
+            <p>Agentic systems that understand context, take actions safely, and leave clear audit trails.</p>
+            <div class="mini">
+              <span>Tool-use</span><span>Guardrails</span><span>Quality checks</span>
+            </div>
+          </div>
+
+          <div class="card reveal">
+            <div class="icon">🔗</div>
+            <h3>Integrations & data</h3>
+            <p>Connect your stack: CRMs, support tools, databases, docs — with clean, reliable data flows.</p>
+            <div class="mini">
+              <span>APIs</span><span>Webhooks</span><span>ETL</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="how">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2>How it works</h2>
+            <p>A simple, repeatable process that gets you from idea to production with clarity.</p>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="step reveal">
+            <b><i>1</i> Discover</b>
+            <p>We map the workflow, pain points, and success metrics — and identify the best automation leverage.</p>
+          </div>
+          <div class="step reveal">
+            <b><i>2</i> Design</b>
+            <p>We define tools, integrations, guardrails, and failure modes so the system stays reliable.</p>
+          </div>
+          <div class="step reveal">
+            <b><i>3</i> Build</b>
+            <p>We implement with observability, prompts/config, and a maintainable architecture.</p>
+          </div>
+          <div class="step reveal">
+            <b><i>4</i> Ship & iterate</b>
+            <p>We deploy, measure impact, refine, and expand automations as your operations scale.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="usecases">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2>Use cases</h2>
+            <p>Common areas where AI automation creates immediate lift — without adding operational chaos.</p>
+          </div>
+        </div>
+
+        <div class="cards">
+          <div class="card reveal">
+            <div class="icon">📥</div>
+            <h3>Lead intake & qualification</h3>
+            <p>Collect, enrich, score, route — and generate next steps based on your rules.</p>
+            <div class="mini"><span>Scoring</span><span>Routing</span><span>CRM updates</span></div>
+          </div>
+          <div class="card reveal">
+            <div class="icon">🧾</div>
+            <h3>Document processing</h3>
+            <p>Extract fields, validate data, flag anomalies, and sync results to your systems.</p>
+            <div class="mini"><span>Extraction</span><span>Validation</span><span>Audits</span></div>
+          </div>
+          <div class="card reveal">
+            <div class="icon">🎧</div>
+            <h3>Support operations</h3>
+            <p>Auto-triage tickets, summarize threads, draft responses, and escalate when needed.</p>
+            <div class="mini"><span>Triage</span><span>Macros</span><span>Escalations</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2>FAQ</h2>
+            <p>Short answers to common questions about building dependable automation.</p>
+          </div>
+        </div>
+
+        <div class="faq">
+          <div class="reveal">
+            <details open>
+              <summary>
+                <div>How do you keep AI outputs reliable?</div>
+                <span>Guardrails + checks</span>
+              </summary>
+              <p>
+                We combine deterministic rules, validation steps, structured outputs, and clear fallback paths.
+                Where appropriate, we add human approval gates for sensitive actions.
+              </p>
+            </details>
+
+            <details>
+              <summary>
+                <div>Can we start small?</div>
+                <span>Yes</span>
+              </summary>
+              <p>
+                We often begin with a single high-leverage workflow and expand once you see measurable results.
+              </p>
+            </details>
+
+            <details>
+              <summary>
+                <div>Do you work with existing tools?</div>
+                <span>Integrations</span>
+              </summary>
+              <p>
+                Yes — we connect to your current stack via APIs and webhooks, and design around the constraints.
+              </p>
+            </details>
+          </div>
+
+          <div class="card reveal">
+            <div class="icon">✨</div>
+            <h3>Designed for outcomes</h3>
+            <p>
+              liorin focuses on automation that reduces cycle time and operational overhead — while keeping risk controlled.
+            </p>
+            <div class="divider"></div>
+            <p style="color:var(--muted2); font-size:13px; line-height:1.6; margin:0;">
+              If you can describe the process, we can likely automate 60–90% of the repetitive steps and
+              keep humans in control of the critical decisions.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="request">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <h2>Request an automation</h2>
+            <p>Fill out the form below. For now it won’t send anywhere — you’ll plug in your integration later.</p>
+          </div>
+        </div>
+
+        <div class="form-wrap reveal">
+          <div class="form-inner">
+            <div style="display:flex; align-items:center; justify-content:space-between; gap:14px; flex-wrap:wrap;">
+              <div>
+                <div style="font-weight:800; letter-spacing:.2px; font-size:16px;">Project request</div>
+                <div style="color:var(--muted2); font-size:12.5px; margin-top:4px;">Tell us what you want to automate and what “success” looks like.</div>
+              </div>
+              <div class="chip" aria-hidden="true">No contacts shown · Form only</div>
+            </div>
+
+            <form id="requestForm" novalidate>
+              <div>
+                <label for="name">Your name</label>
+                <input id="name" name="name" type="text" placeholder="Alex Johnson" autocomplete="name" required />
+              </div>
+
+              <div>
+                <label for="company">Company</label>
+                <input id="company" name="company" type="text" placeholder="Acme Inc." autocomplete="organization" required />
+              </div>
+
+              <div>
+                <label for="role">Role</label>
+                <input id="role" name="role" type="text" placeholder="Operations Lead" autocomplete="organization-title" />
+              </div>
+
+              <div>
+                <label for="timeline">Timeline</label>
+                <select id="timeline" name="timeline">
+                  <option value="asap">ASAP</option>
+                  <option value="2-4-weeks">2–4 weeks</option>
+                  <option value="1-2-months">1–2 months</option>
+                  <option value="exploring">Just exploring</option>
+                </select>
+              </div>
+
+              <div class="full">
+                <label for="goal">What should be automated?</label>
+                <textarea id="goal" name="goal" placeholder="Describe the workflow: inputs, steps, tools involved, and what outputs you want..." required></textarea>
+              </div>
+
+              <div>
+                <label for="systems">Systems/tools involved</label>
+                <input id="systems" name="systems" type="text" placeholder="CRM, Helpdesk, Google Drive, Slack, Database..." />
+              </div>
+
+              <div>
+                <label for="volume">Volume (roughly)</label>
+                <input id="volume" name="volume" type="text" placeholder="e.g., 200 requests/week" />
+              </div>
+
+              <div class="form-actions">
+                <div class="hint">
+                  By submitting, you agree to share this info for project planning only.
+                </div>
+                <button class="btn primary" type="submit" id="submitBtn">
+                  Submit request
+                </button>
+              </div>
+
+              <div class="toast ok" id="toastOk" role="status" aria-live="polite">
+                ✅ Request captured locally. You can now connect this form to your backend / webhook.
+              </div>
+              <div class="toast err" id="toastErr" role="alert" aria-live="assertive">
+                ⚠️ Please fill in the required fields: name, company, and workflow description.
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="foot">
+        <div>© <span id="year"></span> liorin. AI Automation Studio.</div>
+        <div style="display:flex; gap:12px; flex-wrap:wrap;">
+          <span style="opacity:.85;">Built for speed · Designed for trust</span>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // --- small UX helpers ---
+    const $ = (sel) => document.querySelector(sel);
+    const $$ = (sel) => document.querySelectorAll(sel);
+
+    // Year
+    $("#year").textContent = new Date().getFullYear();
+
+    // Mobile menu toggle
+    const menuBtn = $("#menuBtn");
+    const mobileMenu = $("#mobileMenu");
+    if (menuBtn){
+      menuBtn.addEventListener("click", () => {
+        const open = mobileMenu.style.display === "block";
+        mobileMenu.style.display = open ? "none" : "block";
+        menuBtn.textContent = open ? "☰" : "✕";
+      });
+    }
+
+    // Smooth anchor scroll
+    $$('a[href^="#"]').forEach(a => {
+      a.addEventListener("click", (e) => {
+        const id = a.getAttribute("href");
+        const el = document.querySelector(id);
+        if (!el) return;
+        e.preventDefault();
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        // close mobile menu after click
+        if (mobileMenu && mobileMenu.style.display === "block") {
+          mobileMenu.style.display = "none";
+          if (menuBtn) menuBtn.textContent = "☰";
+        }
+      });
+    });
+
+    // Reveal on scroll
+    const io = new IntersectionObserver((entries) => {
+      for (const en of entries){
+        if (en.isIntersecting) en.target.classList.add("on");
+      }
+    }, { threshold: 0.12 });
+
+    $$(".reveal").forEach(el => io.observe(el));
+
+    // Form placeholder submit (no contacts, no backend)
+    const form = $("#requestForm");
+    const toastOk = $("#toastOk");
+    const toastErr = $("#toastErr");
+    const submitBtn = $("#submitBtn");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      toastOk.style.display = "none";
+      toastErr.style.display = "none";
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      const requiredOk = (data.name || "").trim() && (data.company || "").trim() && (data.goal || "").trim();
+
+      if (!requiredOk){
+        toastErr.style.display = "block";
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Submitting…";
+
+      // TODO: Replace this block with your integration:
+      // await fetch("https://your-endpoint", { method:"POST", headers:{ "Content-Type":"application/json" }, body: JSON.stringify(data) })
+      // For now, we just store locally so you can verify.
+      try{
+        const key = "liorin_requests";
+        const existing = JSON.parse(localStorage.getItem(key) || "[]");
+        existing.push({ ...data, ts: new Date().toISOString() });
+        localStorage.setItem(key, JSON.stringify(existing));
+        toastOk.style.display = "block";
+        form.reset();
+      }catch(err){
+        toastErr.textContent = "⚠️ Could not save locally. Please try again.";
+        toastErr.style.display = "block";
+      }finally{
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Submit request";
+      }
+    });
+  </script>
+</body>
+</html>
